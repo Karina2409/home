@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Dish, DishFormData } from '@features/dishes';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import { Dish, DishFormData } from '@features/dishes';
 
 @Injectable({ providedIn: 'root' })
 export class DishesService {

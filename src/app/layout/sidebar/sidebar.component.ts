@@ -10,7 +10,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { label: 'Блюда', icon: 'pi pi-apple', route: '/dishes' },
-    { label: 'Холодильник', icon: 'pi pi-box', route: '/fridge' },
+    { label: 'Продукты', icon: 'pi pi-box', route: '/fridge' },
     { label: 'Запасы', icon: 'pi pi-shopping-bag', route: '/supplies' },
     { label: 'Задания', icon: 'pi pi-list-check', route: '/tasks' },
     { label: 'Уборка', icon: 'pi pi-home', route: '/cleaning' },

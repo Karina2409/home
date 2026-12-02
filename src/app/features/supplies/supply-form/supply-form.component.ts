@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Supply, SupplyFormData } from '@features/supplies';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { Supply, SupplyFormData } from '@features/supplies';
 
 const CATEGORIES = [
     { label: 'Ванная комната', value: 'Ванная комната' },

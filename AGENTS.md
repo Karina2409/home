@@ -93,6 +93,7 @@ supabase/migrations/                   # SQL-миграции (создать п
 - В шаблонах — `@if`/`@for` (control flow), не `*ngIf`/`*ngFor`. В `@for` всегда `track`.
 - Сервисы инжектим через `inject()`, не через конструктор.
 - **Не создавай два компонента для одного экрана.** Историческая проблема: `couples.component.ts` + `couples-page.component.ts`, `randomizer.component.ts` + `randomizer-page.component.ts`, `settings.component.ts` + `settings-page.component.ts`. Новый код — только `<module>.component.ts` (контейнер) и `components/*` (части).
+- **`[class]` и статический `class` на одном элементе не совместимы**: биндинг `[class]="expr"` в Angular перезаписывает весь атрибут `class`, и вёрстка молча теряет базовые классы (бейдж рисуется голым текстом). Если классы собираются в TS — возвращай ими всю строку целиком (`<span [class]="badgeClass(status)">`), либо используй `[ngClass]`, который мержится со статикой.
 
 ### 3.3. Состояние: signals-first
 
@@ -129,15 +130,22 @@ supabase/migrations/                   # SQL-миграции (создать п
 - Только Tailwind-утилиты. Кастомный CSS — исключение, с комментарием почему.
 - Цвета — через токены `@theme` в `src/styles.scss`: `bg-primary`, `text-secondary`, `bg-background` и т.д. **Hex-коды в шаблонах и SCSS запрещены**, кроме preset-файла палитры.
 - Палитра: Primary `#C26D55`, Secondary `#8FA18B`, Background `#F9F6F0`, Text `#2D2D2D`. Material-стиль: скругления, тени `shadow-card`, без «неоновых» акцентов.
+- Полный набор токенов в `@theme` (`src/styles.scss`): `primary` / `primary-dark` / `primary-light`, `secondary` (+ `-dark` / `-light`), `background`, `surface`, `hover`, `border`, `border-light`, `text`, `text-secondary`, `muted`, `success`, `danger`, `warning`, `shadow-card` / `shadow-card-hover`. Утилита без токена молча не применяется — перед использованием нового цвета добавь токен.
+- Заголовки страниц (`h1`) — градиент по брендовым токенам: `from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-transparent` + `tracking-tight`, размер `text-3xl` (у форм — `text-2xl`). Названия сущностей внутри карточек — `text-primary-dark`. Под заголовком **не пишем поясняющий подзаголовок**: описание страницы убрано везде, вторичный текст под `h1` допустим только как метаданные (например, «Добавлено 12.05.2026»). `text-text` для заголовков не используем — чистый чёрный в интерфейсе не берём.
+- Статусные бейджи — мягкая заливка с тем же цветом текста: `bg-danger/10 text-danger`, `bg-success/10 text-success`, `bg-warning/10 text-warning`. Белый текст на насыщенном фоне не используем.
+- Эталон карточки списка — `features/supplies/supply-card`: `bg-surface shadow-card hover:shadow-card-hover rounded-2xl p-5`, бейдж статуса `absolute top-4 right-4`, кнопки `−/+` (`bg-hover` / `bg-primary`), футер с действиями через `border-t border-border-light`. Новые модули копируют эту композицию, а не изобретают свою.
+- Базовый цвет рамок задан в `@layer base` (`border-color: var(--color-border)`): `border` без явного цвета больше не рисует чёрную рамку currentColor.
 - Брейкпоинты Tailwind: `sm` 640, `md` 768, `lg` 1024, `xl` 1280. Mobile-first: базовые классы — мобильные, дальше `md:`/`lg:`.
 - Иконки — `primeicons` (`pi pi-*`), эмодзи не используем.
 - Числовые/датовые форматы — через Angular pipes; локализация `ru-RU` настраивается в `app.config.ts`.
+- **PrimeNG не читает `LOCALE_ID`.** Подписи компонентов (`p-datepicker`, `p-select`, фильтры таблиц) берутся из `translation` в `providePrimeNG`: русский объект — `@core/i18n/ru-translation.ts`. Новый компонент с текстом от PrimeNG проверяй в `ru-RU`; добавить/поправить строку — только в этом файле, отдельные `[locale]`/`dateFormat` в шаблонах не задаём.
 
 ### 3.7. Тема
 
 - Переключение: класс **`.app-dark` на `<html>`** (`darkModeSelector` в PrimeNG-конфиге).
 - Единственная точка правды — `ThemeService`: он читает тему из `user_settings` (БД), кэширует в `localStorage` для мгновенной отрисовки и применяет класс.
 - `ThemeMode = 'light' | 'dark' | 'system'`; при `system` — `prefers-color-scheme`.
+- Значения тёмной темы — переопределение тех же `--color-*` переменных в блоке `.app-dark` в `src/styles.scss`; отдельный набор `dark:`-классов не нужен.
 - В компонентах **не трогай** `document.documentElement.classList` напрямую.
 - Никаких `dark:` классов для цветов PrimeNG — тему обеспечивает preset; `dark:` допустим для собственных декоративных элементов.
 

@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Task, TaskFormData } from '@features/tasks';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import { Task, TaskFormData } from '@features/tasks';
 
 @Injectable({ providedIn: 'root' })
 export class TasksService {

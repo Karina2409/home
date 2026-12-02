@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CouplesService, QuestionCategory } from '@features/couples';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { CouplesService } from '@features/couples';
-import { QuestionCategory } from '@features/couples';
 
 @Component({
     selector: 'app-couples-form',

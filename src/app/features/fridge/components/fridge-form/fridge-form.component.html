@@ -1,63 +1,111 @@
-<p-toast />
-
-<div class="mx-auto max-w-2xl p-4 md:p-8">
-    <div class="mb-6 flex items-center justify-between">
-        <a pButton routerLink="/fridge" class="p-button-text"
-            ><i pButtonIcon class="pi pi-arrow-left"></i><span pButtonLabel>Назад</span></a
-        >
-        <h1 class="text-text text-2xl font-bold">
-            {{ isEdit() ? 'Редактировать продукт' : 'Новый продукт' }}
-        </h1>
-    </div>
-
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-surface space-y-6 rounded-2xl p-6">
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="onVisibleChange($event)"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '34rem', maxWidth: '94vw' }"
+    [header]="isEdit() ? 'Редактировать продукт' : 'Новый продукт'">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5 pt-2">
         <!-- Product Name -->
-        <div>
-            <label for="productName" class="text-text mb-2 block font-medium">Название продукта</label>
+        <div class="flex flex-col gap-1.5">
+            <label for="productName" class="text-text-secondary text-sm font-medium">Название продукта</label>
             <input
                 pInputText
                 id="productName"
                 formControlName="productName"
-                placeholder="Введите название"
+                placeholder="Например: Молоко"
                 class="w-full" />
         </div>
 
-        <!-- Photo URL -->
-        <div>
-            <label for="photoUrl" class="text-text mb-2 block font-medium">URL фото</label>
-            <input pInputText id="photoUrl" formControlName="photoUrl" placeholder="https://..." class="w-full" />
+        <!-- Photo -->
+        <div class="flex flex-col gap-1.5">
+            <span class="text-text-secondary text-sm font-medium">Фото</span>
+            <div class="flex items-start gap-4">
+                @if (form.value.photoUrl) {
+                    <div
+                        class="bg-hover flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+                        <img [src]="form.value.photoUrl" alt="Фото продукта" class="h-full w-full object-contain" />
+                    </div>
+                } @else {
+                    <div
+                        class="bg-primary/10 text-primary flex h-20 w-20 shrink-0 items-center justify-center rounded-xl">
+                        <i class="pi pi-image text-2xl"></i>
+                    </div>
+                }
+
+                <div class="flex flex-1 flex-col gap-2">
+                    <label
+                        class="bg-primary inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-medium text-white transition-opacity hover:opacity-90">
+                        <i class="pi pi-upload"></i>
+                        {{ uploading() ? 'Загрузка...' : 'Загрузить файл' }}
+                        <input
+                            type="file"
+                            accept="image/*"
+                            class="hidden"
+                            [disabled]="uploading()"
+                            (change)="onFileSelected($event)" />
+                    </label>
+                    <input
+                        pInputText
+                        id="photoUrl"
+                        formControlName="photoUrl"
+                        placeholder="или вставьте ссылку https://..."
+                        class="w-full" />
+                    @if (photoError()) {
+                        <p class="text-danger text-xs">{{ photoError() }}</p>
+                    }
+                </div>
+            </div>
         </div>
 
         <!-- Quantity & Unit -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-                <label for="quantity" class="text-text mb-2 block font-medium">Количество</label>
-                <p-inputNumber id="quantity" formControlName="quantity" [min]="1" class="w-full" />
+            <div class="flex flex-col gap-1.5">
+                <label for="quantity" class="text-text-secondary text-sm font-medium">Количество</label>
+                <p-inputNumber
+                    inputId="quantity"
+                    formControlName="quantity"
+                    [min]="0"
+                    [minFractionDigits]="0"
+                    [maxFractionDigits]="3"
+                    class="w-full" />
             </div>
-            <div>
-                <label for="unit" class="text-text mb-2 block font-medium">Единица измерения</label>
-                <input pInputText id="unit" formControlName="unit" placeholder="шт, кг, л" class="w-full" />
+            <div class="flex flex-col gap-1.5">
+                <label for="unit" class="text-text-secondary text-sm font-medium">Единица измерения</label>
+                <p-select
+                    inputId="unit"
+                    formControlName="unit"
+                    [options]="unitOptions()"
+                    placeholder="Выберите единицу"
+                    emptyMessage="Список пуст — добавьте единицы в настройках"
+                    appendTo="body"
+                    class="w-full" />
             </div>
         </div>
+        <p class="text-muted -mt-2 text-xs">Список единиц задаётся в «Настройки → Справочники → Единицы измерения»</p>
 
         <!-- Expiration Date -->
-        <div>
-            <label for="expirationDate" class="text-text mb-2 block font-medium">Срок годности</label>
-            <p-datePicker
-                id="expirationDate"
+        <div class="flex flex-col gap-1.5">
+            <label for="expirationDate" class="text-text-secondary text-sm font-medium">Срок годности</label>
+            <p-datepicker
+                inputId="expirationDate"
                 formControlName="expirationDate"
-                dateFormat="dd.mm.yy"
                 [iconDisplay]="'input'"
                 [showIcon]="true"
-                class="w-full"></p-datePicker>
+                appendTo="body"
+                class="w-full" />
         </div>
 
-        <!-- Submit -->
-        <div class="flex justify-end gap-3">
-            <a pButton routerLink="/fridge" class="p-button-outlined"><span pButtonLabel>Отмена</span></a>
-            <button pButton type="submit" [disabled]="form.invalid">
-                <span pButtonLabel>{{ isEdit() ? 'Сохранить' : 'Создать' }}</span>
+        <!-- Actions -->
+        <div class="border-border-light flex justify-end gap-3 border-t pt-4">
+            <button pButton type="button" class="p-button-outlined" (click)="onCancel()">
+                <span pButtonLabel>Отмена</span>
+            </button>
+            <button pButton type="submit" [disabled]="form.invalid || uploading()">
+                <i pButtonIcon class="pi pi-check"></i>
+                <span pButtonLabel>{{ isEdit() ? 'Сохранить' : 'Добавить' }}</span>
             </button>
         </div>
     </form>
-</div>
+</p-dialog>

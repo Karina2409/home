@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Dish, DishesService } from '@features/dishes';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
-import { DishesService } from '@features/dishes';
-import { Dish } from '@features/dishes';
 
 @Component({
     selector: 'app-dish-detail',

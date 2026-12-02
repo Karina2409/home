@@ -1,33 +1,61 @@
-import { Injectable, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, effect, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { SettingsService } from '@features/settings';
+import type { ThemeMode } from '@features/settings/models/settings.model';
+
+function resolveIsDark(mode: ThemeMode, systemDark: boolean): boolean {
+    if (mode === 'dark') return true;
+    if (mode === 'light') return false;
+    return systemDark;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-    readonly isDarkMode = signal<boolean>(false);
+    private readonly settingsService = inject(SettingsService);
+    private readonly platformId = inject(PLATFORM_ID);
+    private readonly storageKey = 'fh-theme';
+    private readonly systemDark = signal(false);
+    private readonly selectedMode = signal<ThemeMode>(this.readCachedMode());
+
+    readonly mode = computed(() => this.settingsService.settings()?.theme ?? this.selectedMode());
+    readonly isDark = computed(() => resolveIsDark(this.mode(), this.systemDark()));
 
     constructor() {
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-        this.setTheme(isDark);
-    }
-
-    toggleTheme(): void {
-        this.setTheme(!this.isDarkMode());
-    }
-
-    private setTheme(isDark: boolean): void {
-        this.isDarkMode.set(isDark);
-        const element = document.querySelector('html');
-
-        if (element) {
-            if (isDark) {
-                element.classList.add('app-dark');
-            } else {
-                element.classList.remove('app-dark');
-            }
+        if (isPlatformBrowser(this.platformId)) {
+            this.systemDark.set(window.matchMedia('(prefers-color-scheme: dark)').matches);
+            window
+                .matchMedia('(prefers-color-scheme: dark)')
+                .addEventListener('change', (event) => this.systemDark.set(event.matches));
         }
 
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        this.apply();
+
+        effect(() => {
+            // Depend on both signals so class updates when DB setting, user choice or system preference changes.
+            this.isDark();
+            this.apply();
+        });
+    }
+
+    setMode(mode: ThemeMode): void {
+        this.selectedMode.set(mode);
+        this.cacheMode(mode);
+        this.apply();
+    }
+
+    private apply(): void {
+        if (!isPlatformBrowser(this.platformId)) return;
+        document.documentElement.classList.toggle('app-dark', this.isDark());
+    }
+
+    private readCachedMode(): ThemeMode {
+        if (!isPlatformBrowser(this.platformId)) return 'system';
+        const saved = localStorage.getItem(this.storageKey);
+        return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+    }
+
+    private cacheMode(mode: ThemeMode): void {
+        if (!isPlatformBrowser(this.platformId)) return;
+        localStorage.setItem(this.storageKey, mode);
     }
 }

@@ -1,14 +1,25 @@
+<p-toast />
+<p-confirmDialog />
+<p-menu #itemMenu [popup]="true" [model]="menuItems()" appendTo="body" />
+
 <div class="p-4 md:p-8">
     <!-- Header -->
     <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <h1 class="text-text text-3xl font-bold">Холодильник</h1>
-            <p class="text-muted mt-1">Продукты и их сроки годности</p>
+            <h1
+                class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                Продукты
+            </h1>
         </div>
-        <a pButton routerLink="form" class="p-button-primary"
-            ><i pButtonIcon class="pi pi-plus"></i><span pButtonLabel>Добавить продукт</span></a
-        >
+        <div class="flex items-center gap-3">
+            <button pButton (click)="openAddDialog()">
+                <i pButtonIcon class="pi pi-plus"></i><span pButtonLabel>Добавить продукт</span>
+            </button>
+        </div>
     </div>
+
+    <!-- Stats -->
+    <app-fridge-stats [totalCount]="totalCount()" [expiringCount]="expiringCount()" [finishedCount]="finishedCount()" />
 
     <!-- Filters -->
     <div class="mb-6 flex flex-col gap-3 sm:flex-row">
@@ -16,7 +27,14 @@
             <p-inputicon class="pi pi-search" />
             <input pInputText type="text" [(ngModel)]="searchQuery" placeholder="Поиск продуктов..." class="w-full" />
         </p-iconfield>
-        <p-select [options]="statusOptions" [(ngModel)]="statusFilter" placeholder="Статус" class="w-full sm:w-56" />
+        <p-multiSelect
+            [options]="statusOptions"
+            [(ngModel)]="statusFilter"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Статус"
+            display="chip"
+            class="w-full sm:w-64" />
     </div>
 
     <!-- Loading -->
@@ -24,36 +42,110 @@
         <div class="flex justify-center py-16">
             <p-progressSpinner strokeWidth="4" />
         </div>
-    } @else if (filteredItems().length === 0) {
-        <div class="flex flex-col items-center justify-center py-16 text-center">
-            <i class="pi pi-box text-6xl text-gray-300"></i>
-            <p class="text-muted mt-4 text-lg">Холодильник пуст</p>
-            <p class="text-muted mt-1">Добавьте первый продукт</p>
-        </div>
     } @else {
-        <!-- Grid -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <!-- Product Cards -->
             @for (item of filteredItems(); track item.id) {
-                <a
-                    [routerLink]="['detail', item.id]"
-                    class="bg-surface border-border hover:border-primary/40 group block rounded-2xl border-2 p-5 transition-all hover:shadow-lg">
-                    <div class="flex items-start justify-between">
-                        <div class="flex-1">
-                            <h3 class="text-text text-lg font-semibold">{{ item.productName }}</h3>
-                            <p class="text-muted mt-1 text-sm">{{ item.quantity }} {{ item.unit }}</p>
+                @let status = getStatusView(item);
+
+                <div
+                    class="bg-surface shadow-card hover:shadow-card-hover relative rounded-2xl p-5 transition-shadow"
+                    [class.opacity-60]="isFinished(item)">
+                    <!-- Вся карточка — ссылка в деталь (кроме трёх точек и кнопок количества) -->
+                    <a
+                        [routerLink]="['detail', item.id]"
+                        class="absolute inset-0 rounded-2xl"
+                        [attr.aria-label]="'Открыть продукт: ' + item.productName"></a>
+
+                    <!-- Клики по содержимому уходят на ссылку выше -->
+                    <div class="pointer-events-none relative">
+                        <!-- Фото + название + меню -->
+                        <div class="flex items-start gap-3">
+                            @if (hasPhoto(item)) {
+                                <div
+                                    class="bg-hover flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+                                    <img
+                                        [src]="item.photoUrl"
+                                        [alt]="item.productName"
+                                        class="h-full w-full object-contain"
+                                        (error)="onPhotoError(item)" />
+                                </div>
+                            } @else {
+                                <div
+                                    class="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
+                                    <i class="pi pi-box text-lg"></i>
+                                </div>
+                            }
+
+                            <div class="min-w-0 flex-1 pr-8">
+                                <h3 class="text-primary-dark truncate text-base leading-tight font-semibold">
+                                    {{ item.productName }}
+                                </h3>
+                                <p class="text-muted mt-0.5 text-xs">
+                                    до {{ item.expirationDate | date: 'dd.MM.yyyy' }}
+                                </p>
+                            </div>
                         </div>
-                        <span
-                            class="rounded-full px-2 py-1 text-xs font-medium text-white"
-                            [class]="getStatusColor(item.status)">
-                            {{ getStatusLabel(item.status) }}
-                        </span>
+
+                        <!-- Кнопка меню: в правом верхнем углу карточки -->
+                        <button
+                            type="button"
+                            (click)="openMenu($event, item)"
+                            class="text-muted hover:bg-hover hover:text-primary-dark pointer-events-auto absolute -top-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                            [attr.aria-label]="'Действия с продуктом: ' + item.productName">
+                            <i class="pi pi-ellipsis-v"></i>
+                        </button>
+
+                        <!-- Quantity Control -->
+                        <div class="mt-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-muted mb-1 text-xs font-medium tracking-wider uppercase">Количество</p>
+                                <p class="text-text text-2xl font-bold">
+                                    {{ item.quantity }}
+                                    <span class="text-muted text-sm font-medium">{{ item.unit }}</span>
+                                </p>
+                            </div>
+                            <div class="pointer-events-auto flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    (click)="changeQuantity(item, -1)"
+                                    [disabled]="!canDecrease(item)"
+                                    class="bg-hover text-text-secondary enabled:hover:bg-border flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default disabled:opacity-40"
+                                    [attr.aria-label]="'Уменьшить количество: ' + item.productName">
+                                    <i class="pi pi-minus text-xs"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    (click)="changeQuantity(item, 1)"
+                                    class="bg-primary hover:bg-primary-dark flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors"
+                                    [attr.aria-label]="'Увеличить количество: ' + item.productName">
+                                    <i class="pi pi-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Статус под чертой: только иконка и текст, без фона -->
+                        <div class="border-border-light mt-4 flex items-center gap-2 border-t pt-3">
+                            <i [class]="status.iconClass"></i>
+                            <span [class]="status.textClass">{{ status.text }}</span>
+                        </div>
                     </div>
-                    <div class="text-muted mt-3 text-sm">
-                        <i class="pi pi-calendar"></i>
-                        Срок: {{ item.expirationDate | date: 'dd.MM.yyyy' }}
-                    </div>
-                </a>
+                </div>
             }
         </div>
+
+        @if (filteredItems().length === 0) {
+            <div class="flex flex-col items-center justify-center py-12 text-center">
+                <i class="pi pi-filter text-4xl text-gray-300"></i>
+                <p class="text-muted mt-3">Ничего не найдено — измените поиск или фильтр</p>
+            </div>
+        }
     }
+
+    <!-- Диалог создания / редактирования -->
+    <app-fridge-form
+        [visible]="dialogVisible()"
+        [item]="editingItem()"
+        (visibleChange)="dialogVisible.set($event)"
+        (save)="onSave($event)" />
 </div>

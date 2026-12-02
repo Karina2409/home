@@ -1,18 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DishesService } from '@features/dishes';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SelectModule } from 'primeng/select';
-import { DishesService } from '@features/dishes';
 
 @Component({
     selector: 'app-dish-list',
     standalone: true,
-    imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, IconFieldModule, InputIconModule, SelectModule, ProgressSpinnerModule],
+    imports: [
+        RouterLink,
+        FormsModule,
+        ButtonModule,
+        InputTextModule,
+        IconFieldModule,
+        InputIconModule,
+        SelectModule,
+        ProgressSpinnerModule,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './dish-list.component.html',
     styleUrl: './dish-list.component.scss',

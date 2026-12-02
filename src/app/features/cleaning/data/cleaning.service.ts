@@ -1,7 +1,4 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { SupabaseService } from '@services/supabase.service';
-import { MessageService } from 'primeng/api';
-import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
 import {
     CleaningRoom,
     CleaningRoomFormData,
@@ -9,6 +6,9 @@ import {
     CleaningTaskFormData,
     CleaningTaskStatus,
 } from '@features/cleaning';
+import { SupabaseService } from '@services/supabase.service';
+import { MessageService } from 'primeng/api';
+import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CleaningService {

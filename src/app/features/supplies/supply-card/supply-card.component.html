@@ -1,65 +1,59 @@
-<div class="bg-surface shadow-card hover:shadow-card-hover animate-fade-in relative rounded-2xl p-5 transition-shadow">
-    <!-- Status Badge -->
-    <div class="absolute top-4 right-4">
-        @if (supply().status === 'low') {
-            <span
-                class="bg-danger/10 text-danger inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold tracking-wide uppercase">
-                Мало
-            </span>
-        } @else if (supply().status === 'enough') {
-            <span
-                class="bg-success/10 text-success inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold tracking-wide uppercase">
-                Достаточно
-            </span>
-        } @else {
-            <span
-                class="bg-hover text-muted inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold tracking-wide uppercase">
-                Нет
-            </span>
-        }
-    </div>
+<div class="bg-surface shadow-card hover:shadow-card-hover relative rounded-2xl p-5 transition-shadow">
+    <!-- Обёртка `relative`: меню «три точки» позиционируется по контенту, а не по краю карточки -->
+    <div class="relative">
+        <!-- Иконка + название + место хранения -->
+        <div class="flex items-start gap-3">
+            <div class="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
+                <i [class]="supply().icon + ' text-lg'"></i>
+            </div>
 
-    <!-- Icon & Name -->
-    <div class="mb-3 flex items-start gap-3 pr-20">
-        <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg"
-            [style.background-color]="supply().iconBg"
-            [style.color]="'#666'">
-            <i [class]="supply().icon"></i>
+            <div class="min-w-0 flex-1 pr-8">
+                <h3 class="text-primary-dark truncate text-base leading-tight font-semibold">{{ supply().name }}</h3>
+                <p class="text-muted mt-0.5 text-xs">{{ supply().location }}</p>
+            </div>
         </div>
-        <div>
-            <h3 class="text-text text-base leading-tight font-semibold">{{ supply().name }}</h3>
-            <p class="text-muted mt-0.5 text-xs">{{ supply().location }}</p>
-        </div>
-    </div>
 
-    <!-- Quantity Control -->
-    <div class="mt-4 flex items-center justify-between">
-        <div>
-            <p class="text-muted mb-1 text-xs font-medium tracking-wider uppercase">Количество</p>
-            <p class="text-text text-2xl font-bold">{{ supply().quantity }}</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <button
-                (click)="onDecrement()"
-                class="bg-hover hover:bg-border text-text-secondary flex h-9 w-9 items-center justify-center rounded-full transition-colors">
-                <i class="pi pi-minus text-xs"></i>
-            </button>
-            <button
-                (click)="onIncrement()"
-                class="bg-primary hover:bg-primary-dark flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors">
-                <i class="pi pi-plus text-xs"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- Delete -->
-    <div class="border-border-light mt-4 flex justify-end border-t pt-3">
+        <!-- Кнопка меню: правый верхний угол содержимого карточки -->
         <button
-            (click)="onDelete()"
-            class="text-muted hover:text-danger flex items-center gap-1.5 text-xs transition-colors">
-            <i class="pi pi-trash"></i>
-            <span>Удалить</span>
+            type="button"
+            (click)="onMenu($event)"
+            class="text-muted hover:bg-hover hover:text-primary-dark absolute -top-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+            [attr.aria-label]="'Действия с позицией: ' + supply().name">
+            <i class="pi pi-ellipsis-v"></i>
         </button>
+
+        <!-- Quantity Control -->
+        <div class="mt-4 flex items-center justify-between">
+            <div>
+                <p class="text-muted mb-1 text-xs font-medium tracking-wider uppercase">Количество</p>
+                <p class="text-text text-2xl font-bold">
+                    {{ supply().quantity }}
+                    <span class="text-muted text-sm font-medium">{{ supply().unit }}</span>
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button
+                    type="button"
+                    (click)="onDecrement()"
+                    [disabled]="!canDecrease()"
+                    class="bg-hover text-text-secondary enabled:hover:bg-border flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default disabled:opacity-40"
+                    [attr.aria-label]="'Уменьшить количество: ' + supply().name">
+                    <i class="pi pi-minus text-xs"></i>
+                </button>
+                <button
+                    type="button"
+                    (click)="onIncrement()"
+                    class="bg-primary hover:bg-primary-dark flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors"
+                    [attr.aria-label]="'Увеличить количество: ' + supply().name">
+                    <i class="pi pi-plus text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Статус под чертой: только иконка и текст, без фона -->
+        <div class="border-border-light mt-4 flex items-center gap-2 border-t pt-3">
+            <i [class]="statusView().iconClass"></i>
+            <span [class]="statusView().textClass">{{ statusView().text }}</span>
+        </div>
     </div>
 </div>

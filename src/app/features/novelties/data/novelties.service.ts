@@ -1,14 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Novelty, NoveltyComment, NoveltyCommentFormData, NoveltyFormData, NoveltyStatus } from '@features/novelties';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import {
-    Novelty,
-    NoveltyComment,
-    NoveltyCommentFormData,
-    NoveltyFormData,
-    NoveltyStatus,
-} from '@features/novelties';
 
 @Injectable({ providedIn: 'root' })
 export class NoveltyService {

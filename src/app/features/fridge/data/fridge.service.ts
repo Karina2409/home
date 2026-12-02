@@ -1,8 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { environment } from '@core/environments/environment';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import { FridgeItem, FridgeItemFormData, FridgeItemStatus } from '@features/fridge';
+import { FridgeItem, FridgeItemFormData } from '../models/fridge.model';
+import { FridgeRow, mapFridgeRow, mapFridgeToRow } from './fridge.mapper';
+
+/** Bucket Supabase Storage для фото (публичный, AGENTS §4.5). */
+const PHOTO_BUCKET = environment.storage.photoBucket;
 
 @Injectable({ providedIn: 'root' })
 export class FridgeService {
@@ -25,7 +30,7 @@ export class FridgeService {
         return from(this.supabase.from('fridge').select('*').order('expiration_date', { ascending: true })).pipe(
             map(({ data, error }) => {
                 if (error) throw error;
-                return (data ?? []).map((row: any) => this.fromDb(row));
+                return ((data ?? []) as FridgeRow[]).map(mapFridgeRow);
             }),
             tap((items) => this._items.set(items)),
             catchError((err) => {
@@ -42,12 +47,12 @@ export class FridgeService {
     }
 
     addItem(data: FridgeItemFormData): Observable<FridgeItem | null> {
-        const row = this.toDb(data);
+        const row = mapFridgeToRow(data);
 
         return from(this.supabase.from('fridge').insert(row).select().single()).pipe(
-            map(({ data, error }) => {
+            map(({ data: created, error }) => {
                 if (error) throw error;
-                return this.fromDb(data);
+                return mapFridgeRow(created as FridgeRow);
             }),
             tap((item) => this._items.update((current) => [item, ...current])),
             catchError((err) => {
@@ -58,16 +63,37 @@ export class FridgeService {
     }
 
     updateItem(id: string, data: FridgeItemFormData): Observable<FridgeItem | null> {
-        const row = this.toDb(data);
+        const row = mapFridgeToRow(data);
 
         return from(this.supabase.from('fridge').update(row).eq('id', id).select().single()).pipe(
-            map(({ data, error }) => {
+            map(({ data: updated, error }) => {
                 if (error) throw error;
-                return this.fromDb(data);
+                return mapFridgeRow(updated as FridgeRow);
             }),
             tap((updated) => this._items.update((current) => current.map((i) => (i.id === id ? updated : i)))),
             catchError((err) => {
                 this.handleError('Ошибка обновления продукта', err);
+                return of(null);
+            }),
+        );
+    }
+
+    /**
+     * Меняет только количество — используется быстрыми кнопками «−/+» в карточке
+     * продукта. Допускается 0 («закончилось») и дробные значения (0.5 кг)
+     * (БД: CHECK quantity >= 0).
+     */
+    updateQuantity(id: string, quantity: number): Observable<FridgeItem | null> {
+        const next = Math.max(0, Math.round(quantity * 100) / 100);
+
+        return from(this.supabase.from('fridge').update({ quantity: next }).eq('id', id).select().single()).pipe(
+            map(({ data: updated, error }) => {
+                if (error) throw error;
+                return mapFridgeRow(updated as FridgeRow);
+            }),
+            tap((updated) => this._items.update((current) => current.map((i) => (i.id === id ? updated : i)))),
+            catchError((err) => {
+                this.handleError('Ошибка изменения количества', err);
                 return of(null);
             }),
         );
@@ -87,42 +113,41 @@ export class FridgeService {
         );
     }
 
-    private calculateStatus(expirationDate: string): FridgeItemStatus {
-        const now = new Date();
-        const exp = new Date(expirationDate);
-        const diffDays = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    /**
+     * Загружает файл в Supabase Storage (bucket `photos`) и возвращает публичный URL.
+     * Путь: `fridge/<uuid>.<ext>` (AGENTS §4.5).
+     */
+    uploadPhoto(file: File): Observable<string | null> {
+        const extension = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+        const path = `fridge/${crypto.randomUUID()}.${extension}`;
+        const bucket = this.supabase.storage.from(PHOTO_BUCKET);
 
-        if (diffDays < 0) return 'expired';
-        if (diffDays === 0) return 'expiring_today';
-        if (diffDays <= 3) return 'expiring_soon';
-        return 'ok';
+        return from(bucket.upload(path, file, { contentType: file.type, upsert: false })).pipe(
+            map(({ error }) => {
+                if (error) throw error;
+                return bucket.getPublicUrl(path).data.publicUrl;
+            }),
+            catchError((err) => {
+                this.handleError('Ошибка загрузки фото', err);
+                return of(null);
+            }),
+        );
     }
 
-    private fromDb(row: any): FridgeItem {
-        return {
-            id: row.id,
-            productName: row.product_name,
-            photoUrl: row.photo_url ?? null,
-            quantity: row.quantity,
-            unit: row.unit,
-            expirationDate: row.expiration_date,
-            status: this.calculateStatus(row.expiration_date),
-            createdAt: row.created_at,
-            updatedAt: row.updated_at,
-        };
+    private handleError(message: string, error: unknown): void {
+        this.messageService.add({ severity: 'error', summary: message, detail: this.errorMessage(error) });
     }
 
-    private toDb(data: FridgeItemFormData): any {
-        return {
-            product_name: data.productName,
-            photo_url: data.photoUrl,
-            quantity: data.quantity,
-            unit: data.unit,
-            expiration_date: data.expirationDate,
-        };
-    }
-
-    private handleError(message: string, error: any): void {
-        this.messageService.add({ severity: 'error', summary: message, detail: error?.message });
+    private errorMessage(error: unknown): string {
+        if (typeof error === 'object' && error !== null) {
+            const code = 'code' in error ? String((error as { code: unknown }).code) : '';
+            if (code === 'NoSuchBucket') {
+                return 'Не создан bucket для фото — выполните миграцию supabase/migrations/20250103000000_photos_bucket.sql';
+            }
+            if ('message' in error) {
+                return String((error as { message: unknown }).message);
+            }
+        }
+        return String(error);
     }
 }

@@ -1,7 +1,4 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { SupabaseService } from '@services/supabase.service';
-import { MessageService } from 'primeng/api';
-import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
 import {
     RandomizerChoice,
     RandomizerList,
@@ -9,6 +6,9 @@ import {
     YesNoDecision,
     YesNoDecisionFormData,
 } from '@features/randomizer';
+import { SupabaseService } from '@services/supabase.service';
+import { MessageService } from 'primeng/api';
+import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
 
 interface ListRow {
     id: string;

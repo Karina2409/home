@@ -2,14 +2,43 @@
 @use 'tailwindcss';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
+/*
+ * Дизайн-токены проекта (AGENTS §3.6). Все цвета интерфейса берутся отсюда,
+ * hex-коды в шаблонах и SCSS запрещены. Утилиты Tailwind v4 генерируются
+ * из этих переменных: --color-border -> border-border, --color-surface -> bg-surface и т.д.
+ */
 @theme {
     --color-primary: #c26d55;
     --color-primary-dark: #a85a44;
     --color-primary-light: #d4856f;
+    --color-primary-hover: #b2563d;
+    --color-primary-contrast: #ffffff;
 
     --color-secondary: #8fa18b;
     --color-secondary-dark: #778874;
     --color-secondary-light: #a6b8a2;
+
+    --color-background: #f9f6f0;
+    --color-surface: #ffffff;
+    --color-hover: #f4f0e9;
+    --color-border: #e7e0d5;
+    --color-border-light: #efeae1;
+    --color-text: #2d2d2d;
+    --color-text-secondary: #6b655c;
+    --color-muted: #8a8378;
+    --color-success: #5f8a63;
+    --color-danger: #b5453a;
+    --color-warning: #c08a2e;
+
+    /*
+     * Акценты сроков и плиток статистики (одни и те же на «Продуктах» и «Запасах»).
+     * Ссылаются на семантические токены, чтобы не держать вторую палитру: цвета
+     * приглушённые (яркие #4caf50/#ff9800/#f44336 били по глазам) и наследуют
+     * переопределения тёмной темы.
+     */
+    --color-stat-success: var(--color-success);
+    --color-stat-warning: var(--color-warning);
+    --color-stat-danger: var(--color-danger);
 
     --shadow-card: 0 -1px 3px 0 rgb(0 0 0 / 0.04), 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
 
@@ -17,6 +46,81 @@
         0 -2px 4px 0 rgb(0 0 0 / 0.05), 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
 }
 
+/*
+ * Тёмная тема: класс .app-dark ставится на <html> (ThemeService + darkModeSelector в app.config.ts).
+ * Переопределяем те же переменные — утилиты Tailwind читают их через var(), поэтому
+ * перекрашиваются без отдельного набора dark:-классов (AGENTS §3.7).
+ */
+.app-dark {
+    --color-background: #1b1917;
+    --color-surface: #24211e;
+    --color-hover: #2f2b27;
+    --color-border: #3b3630;
+    --color-border-light: #332f2a;
+    --color-text: #f4efe8;
+    --color-text-secondary: #bcb4a9;
+    --color-muted: #a29a90;
+    --color-success: #8fbb8f;
+    --color-danger: #e78074;
+    --color-warning: #dcb264;
+    /* Primary — светлее, иначе тёмно-терракотовый текст нечитаем на тёмном фоне */
+    --color-primary: #d98a72;
+    --color-primary-dark: #efa894;
+    --color-primary-light: #c07360;
+    --color-primary-hover: #e59c86;
+    --color-primary-contrast: #241f1d;
+}
+
+/*
+ * Tailwind v4 по умолчанию красит border в currentColor, из-за чего любая рамка без
+ * явного цвета выглядит чёрной. Возвращаем нейтральный цвет по умолчанию;
+ * явные утилиты (border-primary и т.п.) его всё равно перекрывают.
+ */
+@layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: var(--color-border);
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-text);
+    }
+}
+
 .p-inputnumber-input {
     min-width: 0;
+}
+
+/*
+ * Кнопки диалога подтверждения (PrimeNG ConfirmDialog). Исключение из правила
+ * «только Tailwind-утилиты»: токены самого компонента (confirmdialog.*) не
+ * содержат настроек accept/reject-кнопок, поэтому их цвета задаём здесь.
+ * Severity кнопок (`acceptButtonProps: { severity: 'danger' }`) управляет
+ * состоянием: цвета берутся из CSS-переменных проекта и автоматически
+ * перекрашиваются при смене темы через `.app-dark`.
+ */
+.p-dialog .p-button.p-confirmdialog-reject-button {
+    background: transparent;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.p-dialog .p-button.p-confirmdialog-reject-button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.p-dialog .p-button.p-confirmdialog-accept-button {
+    background: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary-contrast);
+}
+
+.p-dialog .p-button.p-confirmdialog-accept-button:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-contrast);
 }

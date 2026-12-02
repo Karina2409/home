@@ -26,7 +26,10 @@
                 <img [src]="d.photoUrl" [alt]="d.name" class="mb-6 h-64 w-full rounded-lg object-cover" />
             }
 
-            <h1 class="text-text text-3xl font-bold">{{ d.name }}</h1>
+            <h1
+                class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                {{ d.name }}
+            </h1>
 
             <div class="text-muted mt-2 flex items-center gap-4">
                 <span><i class="pi pi-clock"></i> {{ d.cookTimeMinutes }} мин</span>

@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Medicine, MedicineFormData } from '@features/firstaid';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import { Medicine, MedicineFormData } from '@features/firstaid';
 
 @Injectable({ providedIn: 'root' })
 export class FirstaidService {

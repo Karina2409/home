@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { ThemeMode, UserSettings, UserSettingsUpdate, VisibleTab } from '@features/settings';
 import { SupabaseService } from '@services/supabase.service';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, from, map, Observable, of, tap } from 'rxjs';
-import { ThemeMode, UserSettings, UserSettingsUpdate, VisibleTab } from '@features/settings';
 
 interface SettingsRow {
     id: string;
@@ -51,6 +51,9 @@ export class SettingsService {
         const current = this._settings();
         if (!current) return of(null);
 
+        const previous = this._settings();
+        this._settings.update((settings) => (settings ? { ...settings, ...data } : settings));
+
         const updateData: Partial<SettingsRow> = {};
         if (data.theme !== undefined) updateData.theme = data.theme;
         if (data.visibleTabs !== undefined) updateData.visible_tabs = data.visibleTabs;
@@ -68,6 +71,7 @@ export class SettingsService {
             tap((updated) => this._settings.set(updated)),
             tap(() => this.messageService.add({ severity: 'success', summary: 'Настройки сохранены' })),
             catchError((err) => {
+                if (previous) this._settings.set(previous);
                 this.handleError('Ошибка сохранения настроек', err);
                 return of(null);
             }),

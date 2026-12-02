@@ -3,42 +3,88 @@
 
 <div class="mx-auto max-w-3xl p-4 md:p-8">
     @if (item(); as i) {
+        @let status = getStatusView(i);
+
         <!-- Header -->
-        <div class="mb-6 flex items-center justify-between">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <a pButton routerLink="/fridge" class="p-button-text"
                 ><i pButtonIcon class="pi pi-arrow-left"></i><span pButtonLabel>Назад</span></a
             >
             <div class="flex gap-2">
-                <a pButton [routerLink]="['form']" class="p-button-outlined"
-                    ><i pButtonIcon class="pi pi-pencil"></i><span pButtonLabel>Редактировать</span></a
-                >
-                <p-button severity="danger" (onClick)="onDelete()"
-                    ><i pButtonIcon class="pi pi-trash"></i><span pButtonLabel>Удалить</span></p-button
-                >
+                <button
+                    type="button"
+                    (click)="openEditDialog()"
+                    class="border-border text-text-secondary hover:bg-hover hover:text-primary-dark flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors">
+                    <i class="pi pi-pencil"></i>
+                    <span>Редактировать</span>
+                </button>
+                <button
+                    type="button"
+                    (click)="onDelete()"
+                    class="border-danger/40 text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors">
+                    <i class="pi pi-trash"></i>
+                    <span>Удалить</span>
+                </button>
             </div>
         </div>
 
         <!-- Content -->
-        <div class="bg-surface rounded-2xl p-6">
-            @if (i.photoUrl) {
-                <img [src]="i.photoUrl" [alt]="i.productName" class="mb-6 h-48 w-full rounded-lg object-cover" />
+        <div class="bg-surface shadow-card border-border overflow-hidden rounded-2xl border">
+            @if (hasPhoto()) {
+                <div class="bg-hover flex h-56 w-full items-center justify-center overflow-hidden">
+                    <img
+                        [src]="i.photoUrl"
+                        [alt]="i.productName"
+                        class="h-full w-full object-contain"
+                        (error)="onPhotoError()" />
+                </div>
+            } @else {
+                <div class="bg-primary/10 text-primary flex h-56 w-full items-center justify-center">
+                    <i class="pi pi-image text-5xl"></i>
+                </div>
             }
 
-            <h1 class="text-text text-3xl font-bold">{{ i.productName }}</h1>
+            <div class="p-6">
+                <span class="flex items-center gap-2">
+                    <i [class]="status.iconClass"></i>
+                    <span [class]="status.textClass">{{ status.text }}</span>
+                </span>
 
-            <div class="text-muted mt-4 space-y-2">
-                <p>
-                    <i class="pi pi-box"></i> Количество:
-                    <strong>{{ i.quantity }} {{ i.unit }}</strong>
-                </p>
-                <p>
-                    <i class="pi pi-calendar"></i> Срок годности:
-                    <strong>{{ i.expirationDate | date: 'dd.MM.yyyy' }}</strong>
-                </p>
-                <p>
-                    <i class="pi pi-info-circle"></i> Статус: <strong>{{ i.status }}</strong>
-                </p>
+                <h1
+                    class="from-primary-dark to-primary mt-3 bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                    {{ i.productName }}
+                </h1>
+
+                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-box text-primary"></i> Количество
+                        </p>
+                        <p class="text-text text-xl font-bold">
+                            {{ i.quantity }} <span class="text-muted text-sm font-medium">{{ i.unit }}</span>
+                        </p>
+                    </div>
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-calendar text-primary"></i> Срок годности
+                        </p>
+                        <p class="text-text text-xl font-bold">{{ i.expirationDate | date: 'dd.MM.yyyy' }}</p>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <!-- Диалог редактирования -->
+        <app-fridge-form
+            [visible]="dialogVisible()"
+            [item]="i"
+            (visibleChange)="dialogVisible.set($event)"
+            (save)="onSave($event)" />
+    } @else if (loading()) {
+        <div class="flex justify-center py-16">
+            <p-progressSpinner strokeWidth="4" />
         </div>
     } @else {
         <div class="flex flex-col items-center justify-center py-16 text-center">

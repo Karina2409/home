@@ -8,7 +8,10 @@
                 <i pButtonIcon class="pi pi-arrow-left"></i>
             </button>
             <div>
-                <h1 class="text-text text-3xl font-bold">{{ medicine()!.name }}</h1>
+                <h1
+                    class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                    {{ medicine()!.name }}
+                </h1>
                 <p class="text-muted mt-1">Добавлено {{ medicine()!.createdAt | date: 'dd.MM.yyyy' }}</p>
             </div>
         </div>

@@ -5,7 +5,8 @@
         <a pButton routerLink="/tasks" class="p-button-text"
             ><i pButtonIcon class="pi pi-arrow-left"></i><span pButtonLabel>Назад</span></a
         >
-        <h1 class="text-text text-2xl font-bold">
+        <h1
+            class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-2xl font-bold tracking-tight text-transparent">
             {{ isEdit() ? 'Редактировать задание' : 'Новое задание' }}
         </h1>
     </div>
@@ -32,13 +33,12 @@
         <!-- Deadline -->
         <div>
             <label for="deadline" class="text-text mb-2 block font-medium">Дедлайн</label>
-            <p-datePicker
+            <p-datepicker
                 id="deadline"
                 formControlName="deadline"
-                dateFormat="dd.mm.yy"
                 [iconDisplay]="'input'"
                 [showIcon]="true"
-                class="w-full"></p-datePicker>
+                class="w-full"></p-datepicker>
         </div>
 
         <!-- Assignees -->

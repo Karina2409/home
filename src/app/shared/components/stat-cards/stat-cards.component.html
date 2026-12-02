@@ -1,0 +1,14 @@
+<div class="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
+    @for (card of cards(); track card.label) {
+        <div
+            class="bg-surface shadow-card flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center sm:flex-row sm:gap-4 sm:p-4 sm:text-left">
+            <div [class]="card.iconClass">
+                <i [class]="card.icon"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-muted text-[11px] leading-tight sm:text-sm">{{ card.label }}</p>
+                <p class="text-primary-dark text-lg font-bold sm:text-2xl">{{ card.value }}</p>
+            </div>
+        </div>
+    }
+</div>

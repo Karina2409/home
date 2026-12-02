@@ -3,8 +3,10 @@
 <div class="p-4 md:p-8">
     <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <h1 class="text-text text-3xl font-bold">Аптечка</h1>
-            <p class="text-muted mt-1">Лекарства и их сроки годности</p>
+            <h1
+                class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                Аптечка
+            </h1>
         </div>
         <button pButton class="p-button-primary" (click)="openAddDialog()">
             <i pButtonIcon class="pi pi-plus"></i>
@@ -62,12 +64,7 @@
         </div>
         <div class="flex flex-col gap-2">
             <label for="expiryDate">Срок годности</label>
-            <p-datePicker
-                id="expiryDate"
-                [(ngModel)]="formExpiryDate"
-                dateFormat="dd.mm.yy"
-                [showIcon]="true"
-                class="w-full"></p-datePicker>
+            <p-datepicker id="expiryDate" [(ngModel)]="formExpiryDate" [showIcon]="true" class="w-full"></p-datepicker>
         </div>
         <div class="flex flex-col gap-2">
             <label for="labels">Метки применения</label>

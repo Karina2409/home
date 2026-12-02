@@ -1,10 +1,13 @@
 <p-toast />
+<p-confirmDialog />
 
 <div class="mx-auto max-w-2xl p-4 md:p-8">
     <!-- Header -->
     <div class="mb-6">
-        <h1 class="text-text text-3xl font-bold">Настройки</h1>
-        <p class="text-muted mt-1">Персонализируйте приложение под себя</p>
+        <h1
+            class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+            Настройки
+        </h1>
     </div>
 
     @if (loading()) {
@@ -37,7 +40,7 @@
         </div>
 
         <!-- Visible Tabs -->
-        <div class="bg-surface border-border rounded-2xl border p-6">
+        <div class="bg-surface border-border mb-6 rounded-2xl border p-6">
             <h2 class="text-text mb-2 flex items-center gap-2 text-xl font-semibold">
                 <i class="pi pi-eye"></i>
                 Видимые вкладки
@@ -57,6 +60,65 @@
                     </div>
                 }
             </div>
+        </div>
+
+        <!-- Dictionaries -->
+        <div class="bg-surface border-border rounded-2xl border p-6">
+            <h2 class="text-text mb-1 flex items-center gap-2 text-xl font-semibold">
+                <i class="pi pi-book"></i>
+                Справочники
+            </h2>
+            <h3 class="text-text mt-4 font-medium">Единицы измерения</h3>
+            <p class="text-muted mb-4 text-sm">
+                Общий список для обоих: из него выбирается единица измерения в форме продукта (холодильник).
+            </p>
+
+            <form
+                [formGroup]="unitForm"
+                (ngSubmit)="onAddUnit()"
+                class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="flex flex-1 flex-col gap-1.5">
+                    <label for="unitName" class="text-text text-sm font-medium">Название</label>
+                    <input pInputText id="unitName" formControlName="name" placeholder="Грамм" class="w-full" />
+                </div>
+                <div class="flex flex-col gap-1.5 sm:w-32">
+                    <label for="unitAbbreviation" class="text-text text-sm font-medium">Обозначение</label>
+                    <input
+                        pInputText
+                        id="unitAbbreviation"
+                        formControlName="abbreviation"
+                        placeholder="г"
+                        class="w-full" />
+                </div>
+                <button pButton type="submit" [disabled]="unitForm.invalid" class="min-h-11 sm:min-h-0">
+                    <i pButtonIcon class="pi pi-plus"></i><span pButtonLabel>Добавить</span>
+                </button>
+            </form>
+
+            @if (unitsLoading()) {
+                <div class="flex justify-center py-6">
+                    <p-progressSpinner strokeWidth="4" [style]="{ width: '32px', height: '32px' }" />
+                </div>
+            } @else if (units().length === 0) {
+                <p class="text-muted text-sm">Справочник пуст — добавьте первую единицу измерения.</p>
+            } @else {
+                <ul class="border-border divide-border divide-y">
+                    @for (unit of units(); track unit.id) {
+                        <li class="flex min-h-11 items-center justify-between gap-3 py-1">
+                            <span class="text-text">
+                                {{ unit.name }}
+                                <span class="text-muted">({{ unit.abbreviation }})</span>
+                            </span>
+                            <p-button
+                                icon="pi pi-trash"
+                                severity="danger"
+                                [text]="true"
+                                [attr.aria-label]="'Удалить единицу измерения ' + unit.name"
+                                (onClick)="onDeleteUnit(unit)" />
+                        </li>
+                    }
+                </ul>
+            }
         </div>
     }
 </div>

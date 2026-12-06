@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FridgeStatsComponent } from '@features/fridge/components/fridge-stats/fridge-stats.component';
-import { SupplyStatsComponent } from '@features/supplies/supply-stats/supply-stats.component';
+import { SupplyStatsComponent } from '@supplies/components/supply-stats/supply-stats.component';
 
 @Component({
     imports: [SupplyStatsComponent],

@@ -1,6 +1,12 @@
 <div class="bg-surface shadow-card hover:shadow-card-hover relative rounded-2xl p-5 transition-shadow">
-    <!-- Обёртка `relative`: меню «три точки» позиционируется по контенту, а не по краю карточки -->
-    <div class="relative">
+    <!-- Вся карточка — ссылка в деталь (кроме трёх точек и кнопок количества) -->
+    <a
+        [routerLink]="['detail', supply().id]"
+        class="absolute inset-0 rounded-2xl"
+        [attr.aria-label]="'Открыть позицию: ' + supply().name"></a>
+
+    <!-- Клики по содержимому уходят на ссылку выше; обёртка `relative` держит меню «три точки» -->
+    <div class="pointer-events-none relative">
         <!-- Иконка + название + место хранения -->
         <div class="flex items-start gap-3">
             <div class="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
@@ -17,7 +23,7 @@
         <button
             type="button"
             (click)="onMenu($event)"
-            class="text-muted hover:bg-hover hover:text-primary-dark absolute -top-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+            class="text-muted hover:bg-hover hover:text-primary-dark pointer-events-auto absolute -top-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
             [attr.aria-label]="'Действия с позицией: ' + supply().name">
             <i class="pi pi-ellipsis-v"></i>
         </button>
@@ -31,7 +37,7 @@
                     <span class="text-muted text-sm font-medium">{{ supply().unit }}</span>
                 </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="pointer-events-auto flex items-center gap-2">
                 <button
                     type="button"
                     (click)="onDecrement()"

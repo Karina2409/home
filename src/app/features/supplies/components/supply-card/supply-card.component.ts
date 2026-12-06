@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { Supply } from '@features/supplies';
-import { getSupplyStatusView } from '../utils/supply-status.util';
+import { RouterLink } from '@angular/router';
+import { Supply } from '@supplies/index';
+import { getSupplyStatusView } from '../../utils/supply-status.util';
 
 /** Событие кнопки «три точки»: попап-меню живёт на странице списка. */
 export interface SupplyMenuEvent {
@@ -10,6 +11,7 @@ export interface SupplyMenuEvent {
 
 @Component({
     selector: 'app-supply-card',
+    imports: [RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './supply-card.component.html',
     styleUrl: './supply-card.component.scss',

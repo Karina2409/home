@@ -1,0 +1,103 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="mx-auto max-w-3xl p-4 md:p-8">
+    @if (item(); as s) {
+        @let status = getStatusView(s);
+
+        <!-- Header -->
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <a pButton routerLink="/supplies" class="p-button-text"
+                ><i pButtonIcon class="pi pi-arrow-left"></i><span pButtonLabel>Назад</span></a
+            >
+            <div class="flex gap-2">
+                <button
+                    type="button"
+                    (click)="openEditDialog()"
+                    class="border-border text-text-secondary hover:bg-hover hover:text-primary-dark flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
+                    <i class="pi pi-pencil"></i>
+                    <span>Редактировать</span>
+                </button>
+                <button
+                    type="button"
+                    (click)="onDelete()"
+                    class="border-danger text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
+                    <i class="pi pi-trash"></i>
+                    <span>Удалить</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="bg-surface shadow-card border-border overflow-hidden rounded-2xl border">
+            <div class="bg-primary/10 text-primary flex h-56 w-full items-center justify-center">
+                <i [class]="s.icon + ' text-5xl'"></i>
+            </div>
+
+            <div class="p-6">
+                <span class="flex items-center gap-2">
+                    <i [class]="status.iconClass"></i>
+                    <span [class]="status.textClass">{{ status.text }}</span>
+                </span>
+
+                <h1
+                    class="from-primary-dark to-primary mt-3 bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                    {{ s.name }}
+                </h1>
+                <p class="text-muted mt-1 text-sm">Добавлено {{ s.createdAt | date: 'dd.MM.yyyy' }}</p>
+
+                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-box text-primary"></i> Количество
+                        </p>
+                        <p class="text-text text-xl font-bold">
+                            {{ s.quantity }} <span class="text-muted text-sm font-medium">{{ s.unit }}</span>
+                        </p>
+                    </div>
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-exclamation-triangle text-primary"></i> Мин. запас
+                        </p>
+                        <p class="text-text text-xl font-bold">
+                            {{ s.minQuantity }} <span class="text-muted text-sm font-medium">{{ s.unit }}</span>
+                        </p>
+                    </div>
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-tag text-primary"></i> Категория
+                        </p>
+                        <p class="text-text text-lg font-bold">{{ s.category }}</p>
+                    </div>
+                    <div class="bg-background border-border-light rounded-xl border p-4">
+                        <p
+                            class="text-muted mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wider uppercase">
+                            <i class="pi pi-map-marker text-primary"></i> Расположение
+                        </p>
+                        <p class="text-text text-lg font-bold">{{ s.location }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Диалог редактирования -->
+        <app-supply-form
+            [visible]="dialogVisible()"
+            [supply]="s"
+            (visibleChange)="dialogVisible.set($event)"
+            (submit)="onSave($event)" />
+    } @else if (loading()) {
+        <div class="flex justify-center py-16">
+            <p-progressSpinner strokeWidth="4" />
+        </div>
+    } @else {
+        <div class="flex flex-col items-center justify-center py-16 text-center">
+            <i class="pi pi-exclamation-triangle text-6xl text-gray-300"></i>
+            <p class="text-muted mt-4 text-lg">Позиция не найдена</p>
+            <a pButton routerLink="/supplies" class="mt-4"><span pButtonLabel>Вернуться к списку</span></a>
+        </div>
+    }
+</div>

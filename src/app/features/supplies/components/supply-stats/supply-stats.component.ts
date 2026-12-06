@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { createStatCard, StatCard } from '@shared/components/stat-cards/stat-card.model';
-import { StatCardsComponent } from '@shared/components/stat-cards/stat-cards.component';
+import { createStatCard, StatCard } from '@components/stat-cards/stat-card.model';
+import { StatCardsComponent } from '@components/stat-cards/stat-cards.component';
 
 /** Аналитика запасов: всего / мало / закончилось. */
 @Component({

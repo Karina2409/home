@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { SupplyCardComponent, SupplyMenuEvent } from '@supplies/components/supply-card/supply-card.component';
+import { SupplyFormComponent } from '@supplies/components/supply-form/supply-form.component';
+import { SupplyStatsComponent } from '@supplies/components/supply-stats/supply-stats.component';
 import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -12,9 +15,6 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ToastModule } from 'primeng/toast';
 import { SupplyService } from './data/supplies.service';
 import { Supply, SupplyFormData } from './models/supply.model';
-import { SupplyCardComponent, SupplyMenuEvent } from './supply-card/supply-card.component';
-import { SupplyFormComponent } from './supply-form/supply-form.component';
-import { SupplyStatsComponent } from './supply-stats/supply-stats.component';
 
 @Component({
     selector: 'app-supplies-page',

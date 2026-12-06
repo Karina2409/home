@@ -48,9 +48,7 @@
             @for (item of filteredItems(); track item.id) {
                 @let status = getStatusView(item);
 
-                <div
-                    class="bg-surface shadow-card hover:shadow-card-hover relative rounded-2xl p-5 transition-shadow"
-                    [class.opacity-60]="isFinished(item)">
+                <div class="bg-surface shadow-card hover:shadow-card-hover relative rounded-2xl p-5 transition-shadow">
                     <!-- Вся карточка — ссылка в деталь (кроме трёх точек и кнопок количества) -->
                     <a
                         [routerLink]="['detail', item.id]"

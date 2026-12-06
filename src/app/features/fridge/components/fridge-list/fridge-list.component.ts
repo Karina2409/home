@@ -108,11 +108,6 @@ export class FridgeListComponent {
         return getFridgeStatusView(item);
     }
 
-    /** Продукт закончился (количество 0) — карточка приглушается. */
-    protected isFinished(item: FridgeItem): boolean {
-        return isFridgeItemFinished(item);
-    }
-
     /** Миниатюра показывается, только если URL есть и картинка реально загрузилась. */
     protected hasPhoto(item: FridgeItem): boolean {
         return !!item.photoUrl && !this.brokenPhotos().has(item.id);

@@ -14,14 +14,14 @@
                 <button
                     type="button"
                     (click)="openEditDialog()"
-                    class="border-border text-text-secondary hover:bg-hover hover:text-primary-dark flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors">
+                    class="border-border text-text-secondary hover:bg-hover hover:text-primary-dark flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
                     <i class="pi pi-pencil"></i>
                     <span>Редактировать</span>
                 </button>
                 <button
                     type="button"
                     (click)="onDelete()"
-                    class="border-danger/40 text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors">
+                    class="border-danger text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
                     <i class="pi pi-trash"></i>
                     <span>Удалить</span>
                 </button>
@@ -54,6 +54,7 @@
                     class="from-primary-dark to-primary mt-3 bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
                     {{ i.productName }}
                 </h1>
+                <p class="text-muted mt-1 text-sm">Добавлено {{ i.createdAt | date: 'dd.MM.yyyy' }}</p>
 
                 <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="bg-background border-border-light rounded-xl border p-4">

@@ -94,6 +94,24 @@
 }
 
 /*
+ * Кнопки-обводки (`.p-button-outlined`) — «Отмена» в формах и диалогах. Пресет
+ * рисует их тонкой обводкой, из-за чего рядом с кнопками ConfirmDialog они
+ * выглядят бледнее. Приводим к виду reject-кнопки подтверждения: прозрачный
+ * фон, рамка 2px в цвет primary, текст primary-dark.
+ */
+.p-button.p-button-outlined {
+    background: transparent;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.p-button.p-button-outlined:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+/*
  * Кнопки диалога подтверждения (PrimeNG ConfirmDialog). Исключение из правила
  * «только Tailwind-утилиты»: токены самого компонента (confirmdialog.*) не
  * содержат настроек accept/reject-кнопок, поэтому их цвета задаём здесь.
@@ -109,7 +127,7 @@
 
 .p-dialog .p-button.p-confirmdialog-reject-button:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    border-color: var(--color-primary);
+    border: 2px solid var(--color-primary);
     color: var(--color-primary-dark);
 }
 
@@ -121,6 +139,11 @@
 
 .p-dialog .p-button.p-confirmdialog-accept-button:hover:not(:disabled) {
     background: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
+    border: 2px solid var(--color-primary-hover);
     color: var(--color-primary-contrast);
+}
+
+.p-button:not(:disabled):hover,
+.p-button {
+    border-width: 2px !important;
 }

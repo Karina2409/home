@@ -13,32 +13,30 @@
     </div>
 
     <!-- Tabs -->
-    <div class="mb-6 flex gap-2">
-        <button pButton [outlined]="activeTab() !== 'active'" (click)="activeTab.set('active')">
-            <span pButtonLabel>Активные</span>
-        </button>
-        <button pButton [outlined]="activeTab() !== 'completed'" (click)="activeTab.set('completed')">
-            <span pButtonLabel>Выполненные</span>
-        </button>
-    </div>
+    <p-tabs [value]="activeTab()" (valueChange)="onTabChange($event)">
+        <p-tablist>
+            <p-tab value="active">Активные</p-tab>
+            <p-tab value="completed">Выполненные</p-tab>
+        </p-tablist>
+    </p-tabs>
 
     <!-- Loading -->
     @if (loading()) {
         <div class="flex justify-center py-16">
             <p-progressSpinner strokeWidth="4" />
         </div>
-    } @else if (filteredTasks().length === 0) {
+    } @else if (visibleTasks().length === 0) {
         <div class="flex flex-col items-center justify-center py-16 text-center">
             <i class="pi pi-list-check text-6xl text-gray-300"></i>
-            <p class="text-muted mt-4 text-lg">Нет заданий</p>
-            <p class="text-muted mt-1">Добавьте первое задание</p>
+            <p class="text-muted mt-4 text-lg">{{ emptyTitle() }}</p>
+            <p class="text-muted mt-1">{{ emptyHint() }}</p>
         </div>
     } @else {
         <!-- List -->
         <div class="space-y-3">
-            @for (task of filteredTasks(); track task.id) {
+            @for (task of visibleTasks(); track task.id) {
                 <a
-                    [routerLink]="['detail', task.id]"
+                    [routerLink]="[task.id]"
                     class="bg-surface border-border hover:border-primary/40 group block rounded-xl border-2 p-5 transition-all hover:shadow-lg">
                     <div class="flex items-start justify-between">
                         <div class="flex-1">

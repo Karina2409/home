@@ -3,17 +3,27 @@
 
 <div class="mx-auto max-w-4xl p-4 md:p-8">
     @if (medicine()) {
-        <div class="mb-6 flex items-center gap-4">
-            <button pButton class="p-button-text" (click)="goBack()">
-                <i pButtonIcon class="pi pi-arrow-left"></i>
-            </button>
-            <div>
-                <h1
-                    class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
-                    {{ medicine()!.name }}
-                </h1>
-                <p class="text-muted mt-1">Добавлено {{ medicine()!.createdAt | date: 'dd.MM.yyyy' }}</p>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-4">
+                <button pButton class="p-button-text" (click)="goBack()">
+                    <i pButtonIcon class="pi pi-arrow-left"></i>
+                    <span pButtonLabel>Назад</span>
+                </button>
+                <div>
+                    <h1
+                        class="from-primary-dark to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                        {{ medicine()!.name }}
+                    </h1>
+                    <p class="text-muted mt-1">Добавлено {{ medicine()!.createdAt | date: 'dd.MM.yyyy' }}</p>
+                </div>
             </div>
+            <button
+                type="button"
+                (click)="deleteMedicine()"
+                class="border-danger text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
+                <i class="pi pi-trash"></i>
+                <span>Удалить</span>
+            </button>
         </div>
 
         <p-card>
@@ -58,12 +68,5 @@
                 </div>
             }
         </p-card>
-
-        <div class="mt-6 flex justify-end">
-            <button pButton class="p-button-danger" (click)="deleteMedicine()">
-                <i pButtonIcon class="pi pi-trash"></i>
-                <span pButtonLabel>Удалить</span>
-            </button>
-        </div>
     }
 </div>

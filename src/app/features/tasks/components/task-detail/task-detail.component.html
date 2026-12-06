@@ -4,17 +4,24 @@
 <div class="mx-auto max-w-3xl p-4 md:p-8">
     @if (task(); as t) {
         <!-- Header -->
-        <div class="mb-6 flex items-center justify-between">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <a pButton routerLink="/tasks" class="p-button-text"
                 ><i pButtonIcon class="pi pi-arrow-left"></i><span pButtonLabel>Назад</span></a
             >
             <div class="flex gap-2">
-                <a pButton [routerLink]="['form']" class="p-button-outlined"
-                    ><i pButtonIcon class="pi pi-pencil"></i><span pButtonLabel>Редактировать</span></a
-                >
-                <p-button severity="danger" (onClick)="onDelete()"
-                    ><i pButtonIcon class="pi pi-trash"></i><span pButtonLabel>Удалить</span></p-button
-                >
+                <a
+                    [routerLink]="['form']"
+                    class="border-border text-text-secondary hover:bg-hover hover:text-primary-dark flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
+                    <i class="pi pi-pencil"></i>
+                    <span>Редактировать</span>
+                </a>
+                <button
+                    type="button"
+                    (click)="onDelete()"
+                    class="border-danger text-danger hover:bg-danger/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition-colors">
+                    <i class="pi pi-trash"></i>
+                    <span>Удалить</span>
+                </button>
             </div>
         </div>
 

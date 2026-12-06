@@ -22,14 +22,18 @@ export class AuthService {
     readonly currentUser = signal<User | null>(null);
     readonly session = signal<Session | null>(null);
     readonly loading = signal<boolean>(false);
+    readonly initialized = signal<boolean>(false);
 
     readonly isAuthenticated = computed(() => !!this.session());
 
+    private readonly sessionInitialized: Promise<void>;
+
     constructor() {
         // Инициализируем сессию при старте приложения
-        this.supabase.auth.getSession().then(({ data }) => {
+        this.sessionInitialized = this.supabase.auth.getSession().then(({ data }) => {
             this.session.set(data.session);
             this.currentUser.set(data.session?.user ?? null);
+            this.initialized.set(true);
         });
 
         // Слушаем изменения авторизации (вход, выход, авто-продление токена)
@@ -37,6 +41,11 @@ export class AuthService {
             this.session.set(session);
             this.currentUser.set(session?.user ?? null);
         });
+    }
+
+    // Дожидаемся восстановления сессии из хранилища — нужно guard'ам при перезагрузке страницы
+    whenInitialized(): Promise<void> {
+        return this.sessionInitialized;
     }
 
     // Вход по Email и Паролю

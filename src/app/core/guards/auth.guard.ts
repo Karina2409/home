@@ -6,6 +6,8 @@ export const authGuard: CanActivateFn = async () => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
+    await authService.whenInitialized();
+
     if (authService.isAuthenticated()) {
         return true;
     }
